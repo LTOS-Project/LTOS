@@ -1,0 +1,40 @@
+name: "Siūlau darbą · Suggest a task"
+description: "Pasiūlykite konkretų LTOS darbą arba bandymą. Suggest a specific LTOS task or test."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **[Savanorių kvietimai · Open volunteer tasks](https://github.com/LTOS-Project/LTOS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22)**
+
+        Jei jau radote tinkamą užduotį, parašykite jos komentaruose. Čia pateikite naują idėją. Turinys viešas, asmeninių kontaktų nereikia.
+
+        Comment on an existing task to join it. Use this form for a new idea. Everything here is public. Omit personal contact details.
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Sritis · Area"
+      options:
+        - "AI Developer"
+        - "AI Designer"
+        - "PQC Implementer"
+        - "OS Architect"
+        - "Kita · Other"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Ką siūlote ir kam tai padėtų? · What would you like to change and who would benefit?"
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: "Kaip patikrinti rezultatą? · How could we check the result?"
+      description: "Pakanka vieno pavyzdžio. One example is enough."
+    validations:
+      required: true
+  - type: textarea
+    id: contribution
+    attributes:
+      label: "Prie ko galėtumėte prisidėti? · How could you help?"

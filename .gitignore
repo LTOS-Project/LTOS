@@ -1,0 +1,9 @@
+._*
+.DS_Store
+*.qcow2
+*.iso
+*.img
+*.key
+*.pem
+.env
+.env.*
