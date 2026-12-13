@@ -1,0 +1,16 @@
+LTOS 0.1-lab · Ubuntu 26.04 LTS · GNOME
+
+Paspauskite „Super“, įrašykite LTOS ir atverkite „Apie LTOS“.
+Skirtuke „Išbandyti“ galima pritaikyti „Marių“ fonus bei pridėti LT ir
+JAV klaviatūras. Išdėstymą perjunkite viršutinėje juostoje arba paspauskite
+„Super“ ir tarpą. Skirtuke „Klavišai“ išbandykite lietuvišką įvestį.
+Prieš pašalindami paketą atkurkite nuostatas skirtuke „Išbandyti“.
+
+ltos apie                   Laidos informacija
+ltos about                  Release information
+ltos-info --report          Vietinės sistemos suvestinė
+ltos-info --apply-profile   Pritaikyti fonus ir pridėti klaviatūras
+ltos-info --restore-profile Atkurti nuostatas
+
+Atsiliepimai vieši. Venkite asmens duomenų.
+https://github.com/LTOS-Project/LTOS/issues/new?template=test.yml

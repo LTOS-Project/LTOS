@@ -1,0 +1,239 @@
+#!/usr/bin/python3
+"""Show the installed LTOS release and the current desktop without remote lookups."""
+
+import json
+import os
+import platform
+import sys
+import time
+from pathlib import Path
+
+FEEDBACK = "https://github.com/LTOS-Project/LTOS/issues/new?template=test.yml"
+WALLPAPERS = {
+    "picture-uri": "file:///usr/share/backgrounds/ltos/marios.svg",
+    "picture-uri-dark": "file:///usr/share/backgrounds/ltos/marios-naktis.svg",
+}
+
+
+def sources_with_lt(sources):
+    result = list(sources)
+    for pair in (("xkb", "lt"), ("xkb", "us")):
+        if pair not in result:
+            result.append(pair)
+    return result
+
+
+def change_profile(restore):
+    """Only modify this GNOME user's preferences. Preserve any subsequent edits."""
+    if os.getuid() == 0 or "gnome" not in os.environ.get("XDG_CURRENT_DESKTOP", "").lower():
+        return "Ši funkcija veikia naudotojo GNOME sesijoje be „sudo“.", 1
+    from gi.repository import Gio, GLib
+
+    state = Path(GLib.get_user_state_dir()) / "ltos-lab" / "gnome.json"
+    if restore and not state.exists():
+        return "Išsaugotų LTOS nuostatų nėra.", 0
+    if not restore and state.exists():
+        return "LTOS jau išbandyta. Pirmiausia pasirinkite „Atkurti“.", 0
+    background = Gio.Settings.new("org.gnome.desktop.background")
+    keyboard = Gio.Settings.new("org.gnome.desktop.input-sources")
+    settings = {key: background for key in WALLPAPERS}
+    settings["sources"] = keyboard
+    if not all(s.is_writable(k) for k, s in settings.items()):
+        return "Kai kurios GNOME nuostatos užrakintos.", 1
+
+    def packed(key, value):
+        if key == "sources":
+            return GLib.Variant("a(ss)", [tuple(pair) for pair in value])
+        return GLib.Variant("s", value)
+
+    def unpacked(v):
+        return v.unpack() if v is not None else None
+
+    try:
+        if restore:
+            saved = json.loads(state.read_text(encoding="utf-8"))
+        else:
+            previous = {k: unpacked(s.get_user_value(k)) for k, s in settings.items()}
+            applied = dict(WALLPAPERS)
+            applied["sources"] = sources_with_lt(keyboard.get_value("sources").unpack())
+            saved = {"previous": previous, "applied": applied}
+            state.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with open(state, "x", encoding="utf-8",
+                      opener=lambda path, flags: os.open(path, flags, 0o600)) as f:
+                json.dump(saved, f)
+        changed = []
+        preserved = False
+        for key, s in settings.items():
+            trial = packed(key, saved["applied"][key])
+            if restore and s.get_value(key).unpack() != trial.unpack():
+                preserved = True
+                continue
+            before = saved["previous"][key]
+            value = (packed(key, before) if before is not None else None) if restore else trial
+            if value is None:
+                s.reset(key)
+            elif not s.set_value(key, value):
+                raise ValueError(key)
+            changed.append((s, key, value))
+        Gio.Settings.sync()
+        if any(unpacked(s.get_user_value(k)) != unpacked(v) for s, k, v in changed):
+            raise ValueError("GSettings")
+        if restore:
+            state.unlink()
+            if preserved:
+                return "Atkurta. Jūsų vėliau pakeistos nuostatos paliktos.", 0
+            return "Ankstesnės nuostatos atkurtos.", 0
+        return "Pritaikyta. Klaviatūrą perjungsite paspaudę „Super“ ir tarpą.", 0
+    except (OSError, GLib.Error, TypeError, KeyError, ValueError):
+        return "Nepavyko pakeisti nuostatų. Patikrinkite GNOME sesiją ir bandykite atkurti.", 1
+
+
+def system_info():
+    lines = Path("/usr/lib/ltos/release").read_text(encoding="utf-8").splitlines()
+    release = dict(line.split("=", 1) for line in lines if "=" in line)
+    lang = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG")
+    session = os.environ.get("XDG_CURRENT_DESKTOP", "").replace(":", " / ")
+    zone = os.environ.get("TZ")
+    if not zone:
+        try:
+            zone = str(Path("/etc/localtime").resolve().relative_to("/usr/share/zoneinfo"))
+        except ValueError:
+            zone = time.tzname[time.localtime().tm_isdst]
+    return [
+        ("Laida", release["NAME"] + " " + release["VERSION"]),
+        ("Laidos paketas", release["BUILD_ID"]),
+        ("Pagrindas", platform.freedesktop_os_release().get("PRETTY_NAME", "nežinoma")),
+        ("Branduolys", platform.release() + "  ·  " + platform.machine()),
+        ("Darbalaukis", session or "neaptiktas"),
+        ("Kalba", lang or "nenustatyta"),
+        ("Laiko juosta", zone),
+    ]
+
+
+def tips():
+    return [
+        ("Programų paieška", "Super"),
+        ("Pakeisti klaviatūrą", "Super + tarpas"),
+        ("Užrakinti ekraną", "Super + L"),
+        ("Pereiti į kitą langą", "Alt + Tab"),
+        ("Užverti langą", "Alt + F4"),
+        ("Visos programos", "Super + A"),
+        ("Kita darbo sritis", "Super + Page Down"),
+    ]
+
+
+def main():
+    rows = system_info()
+    report = "\n".join(f"{key}    {value}" for key, value in rows)
+    if sys.argv[1:] == ["--report"]:
+        print(report)
+        return 0
+    if sys.argv[1:] in (["--apply-profile"], ["--restore-profile"]):
+        message, code = change_profile(sys.argv[1] == "--restore-profile")
+        print(message)
+        return code
+    if len(sys.argv) > 1:
+        print("ltos-info [--report | --apply-profile | --restore-profile]")
+        return 0 if sys.argv[1:] in (["-h"], ["--help"]) else 2
+
+    import gi
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk, Gio, GLib
+
+    def page(items, note):
+        view = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        view.set_margin_start(22)
+        view.set_margin_end(22)
+        view.set_margin_top(18)
+        view.set_margin_bottom(20)
+        table = Gtk.Grid(column_spacing=16, row_spacing=12)
+        for i, (name, value) in enumerate(items):
+            left = Gtk.Label(label=name, xalign=0)
+            left.add_css_class("dim-label")
+            left.set_wrap(True)
+            right = Gtk.Label(label=value, xalign=1, hexpand=True, selectable=True)
+            right.set_wrap(True)
+            right.set_max_width_chars(32)
+            table.attach(left, 0, i, 1, 1)
+            table.attach(right, 1, i, 1, 1)
+        view.append(table)
+        view.append(Gtk.Separator())
+        body = Gtk.Label(label=note, xalign=0, wrap=True, selectable=True)
+        body.set_max_width_chars(52)
+        view.append(body)
+        return view
+
+    def activate(app):
+        if app.get_active_window():
+            app.get_active_window().present()
+            return
+        window = Gtk.ApplicationWindow(application=app, title="Apie LTOS")
+        window.set_default_size(500, 568)
+        window.set_icon_name("ltos-info")
+        content = Gtk.Stack()
+        switcher = Gtk.StackSwitcher(stack=content)
+        header = Gtk.HeaderBar()
+        header.set_title_widget(switcher)
+        window.set_titlebar(header)
+
+        overview = page(rows[1:], "Darbalaukio bandymas. Skirtuke „Išbandyti“ pritaikykite "
+                        "fonus ir klaviatūras. Versiją terminale parodys komanda „ltos apie“.")
+        logo = Gtk.Image.new_from_icon_name("ltos-info")
+        logo.set_pixel_size(68)
+        title = Gtk.Label()
+        title.set_markup("<big><b>" + GLib.markup_escape_text(rows[0][1]) + "</b></big>")
+        overview.prepend(title)
+        overview.prepend(logo)
+
+        def copy(button):
+            button.get_clipboard().set(report)
+            button.set_label("Informacija nukopijuota")
+
+        button = Gtk.Button(label="Kopijuoti sistemos informaciją")
+        button.connect("clicked", copy)
+        overview.append(button)
+        content.add_titled(overview, "system", "Sistema")
+        trial = page([("Fonas", "Marios · diena ir naktis"), ("Klaviatūros", "LT ir JAV")],
+                     "„Pritaikyti“ pakeis tik jūsų GNOME fonus ir pridės trūkstamus išdėstymus. "
+                     "Sistemos kalba nesikeis. Prieš pašalindami paketą pasirinkite „Atkurti“.")
+        preview = Gtk.Picture.new_for_filename("/usr/share/backgrounds/ltos/marios.svg")
+        preview.set_size_request(-1, 150)
+        preview.set_can_shrink(True)
+        trial.prepend(preview)
+        status = Gtk.Label(xalign=0, wrap=True)
+        status.set_max_width_chars(48)
+        controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10, homogeneous=True)
+        for label, restore in (("Pritaikyti", False), ("Atkurti", True)):
+            action = Gtk.Button(label=label)
+            if not restore:
+                action.add_css_class("suggested-action")
+            action.connect("clicked", lambda _, r=restore: status.set_text(change_profile(r)[0]))
+            controls.append(action)
+        trial.append(controls)
+        trial.append(status)
+        trial.append(Gtk.LinkButton(uri=FEEDBACK, label="Palikti atsiliepimą „GitHub“"))
+        trial.append(Gtk.Label(label="Atsiliepimai vieši. Neskelbkite asmens duomenų.", wrap=True))
+        content.add_titled(trial, "trial", "Išbandyti")
+        shortcuts = page(tips(), "„Super“ paprastai žymimas „Windows“ arba „⌘“ ženklu. "
+                         "Išbandykite lietuvišką įvestį ir perjunkite į JAV išdėstymą skaitmenims.")
+        entry = Gtk.Entry(placeholder_text="Įveskite ąčęėįšųūž ir €")
+        entry.set_tooltip_text("Lietuviškos įvesties bandymas. Tekstas nesaugomas.")
+        shortcuts.append(entry)
+        content.add_titled(shortcuts, "shortcuts", "Klavišai")
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_child(content)
+        window.set_child(scroller)
+        close = Gio.SimpleAction.new("close", None)
+        close.connect("activate", lambda *_: window.close())
+        window.add_action(close)
+        app.set_accels_for_action("win.close", ["<Control>w", "Escape"])
+        window.present()
+
+    app = Gtk.Application(application_id="lt.ltos.Info")
+    app.connect("activate", activate)
+    return app.run(sys.argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

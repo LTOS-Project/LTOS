@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+. /usr/lib/ltos/release
+case "${XDG_CURRENT_DESKTOP:-}" in
+    *GNOME*|*gnome*) desktop=GNOME ;;
+    *Hyprland*|*hyprland*) desktop=Hyprland ;;
+    *) desktop='' ;;
+esac
+case "$#:${1:-apie}" in
+    0:apie|1:apie)
+        printf '%s %s\nLaidos ID    %s\nPagrindas    Ubuntu %s LTS (%s)\nKanalas      %s\nSeansas      %s\n' \
+            "$NAME" "$VERSION" "$BUILD_ID" "$BASE_VERSION" "$BASE_CODENAME" "$CHANNEL" "${desktop:-nenustatytas}"
+        ;;
+    1:about)
+        printf '%s %s\nBuild ID     %s\nBase         Ubuntu %s LTS (%s)\nChannel      %s\nSession      %s\n' \
+            "$NAME" "$VERSION" "$BUILD_ID" "$BASE_VERSION" "$BASE_CODENAME" "$CHANNEL" "${desktop:-unknown}"
+        ;;
+    1:-h|1:--help)
+        printf '%s\n' 'ltos apie | ltos about'
+        ;;
+    *)
+        printf '%s\n' 'ltos apie | ltos about' >&2
+        exit 2
+        ;;
+esac

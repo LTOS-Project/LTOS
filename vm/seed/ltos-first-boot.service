@@ -1,0 +1,11 @@
+[Unit]
+Description=LTOS 0.1-lab first boot
+After=network-online.target cloud-final.service
+Wants=network-online.target
+ConditionPathExists=!/var/lib/ltos/ready
+[Service]
+Type=oneshot
+TimeoutStartSec=0
+ExecStart=/bin/bash /opt/ltos/first-boot.sh
+[Install]
+WantedBy=multi-user.target

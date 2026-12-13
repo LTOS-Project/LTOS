@@ -1,0 +1,46 @@
+name: LTOS 0.1-lab · Bandymo rezultatas / Test report
+description: Praneškite, kas pavyko arba kur sustojote. Tell us what worked or where you got stuck.
+title: "[0.1-lab] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Atsiliepimas bus viešas.** Neskelbkite asmens duomenų, slaptažodžių, privačių žurnalų ar saugumo spragų detalių.
+        **Public report.** Leave out personal data, passwords, private logs and security vulnerabilities.
+  - type: dropdown
+    id: method
+    attributes:
+      label: Bandymo būdas / Test method
+      options:
+        - Ubuntu Desktop · DEB
+        - QEMU · VM ZIP
+        - Svetainė arba atsisiuntimas / Website or download
+        - Kita / Other
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Kompiuterio sistema ir versija / Host OS and version
+      placeholder: Ubuntu Desktop 26.04, macOS 26, Windows 11…
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Rezultatas / Result
+      options:
+        - Pavyko / Worked
+        - Nepavyko paleisti arba įdiegti / Could not start or install
+        - Radau problemą bandydamas / Problem during use
+        - Pasiūlymas / Suggestion
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Ką išbandėte ir ką pastebėjote? / What did you try and what happened?
+      description: Jei kas nepavyko, nurodykite paskutinį sėkmingą žingsnį ir ko tikėjotės. If something failed, include the last working step and what you expected.
+      placeholder: „Žąsis.txt“ · ąčęėįšųūž 0123456789
+    validations:
+      required: true

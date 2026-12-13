@@ -1,5 +1,7 @@
 # Kaip prisidėti prie LTOS
 
+Bandote [LTOS 0.1-lab](https://github.com/LTOS-Project/LTOS/releases/tag/v0.1-lab)? [Užpildykite trumpą formą](https://github.com/LTOS-Project/LTOS/issues/new?template=test.yml). Tinka ir sėkmingas bandymas. Pakanka parašyti, kokią sistemą naudojote, ką pasirinkote ir kas įvyko.
+
 ## Pirmas žingsnis
 
 1. Pasirinkite [DI programavimą](https://github.com/LTOS-Project/LTOS/issues/1), [sąsajos dizainą](https://github.com/LTOS-Project/LTOS/issues/2), [PQC diegimą](https://github.com/LTOS-Project/LTOS/issues/3) arba [OS architektūrą](https://github.com/LTOS-Project/LTOS/issues/4).
@@ -17,6 +19,8 @@ Prisidėjimas savanoriškas ir neapmokamas. Darbus galima aptarti lietuviškai a
 **Saugokite privatumą.** Užduotys ir komentarai vieši. Naudokite išgalvotus pavyzdžius, kelkite tik turinį, kuriuo turite teisę dalytis. Nekelkite slaptažodžių, raktų, privačių žurnalų, sistemos diskų ar asmens duomenų. Viešai neaprašykite neištaisytų saugumo spragų detalių.
 
 ## English
+
+Testing [LTOS 0.1-lab](https://github.com/LTOS-Project/LTOS/releases/tag/v0.1-lab)? [Share a test result](https://github.com/LTOS-Project/LTOS/issues/new?template=test.yml), including success. Tell us your host OS, the method and what happened.
 
 1. Pick an [open volunteer task](https://github.com/LTOS-Project/LTOS/issues). Comment with the part you would like to try or review. More than one person can help.
 2. Share a small example in a comment. For a file change, fork the repository, create a branch and open a pull request referencing the issue. Describe how to check the work.

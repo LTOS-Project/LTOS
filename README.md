@@ -11,6 +11,21 @@
 
 LTOS kuriame „Ubuntu LTS“ pagrindu. Norime, kad lietuviškai kalbantis žmogus galėtų lengvai naudotis savo kompiuteriu, o sistemos prižiūrėtojas galėtų patikrinti, iš kur atkeliavo kiekvienas naujinimas.
 
+## Išbandykite LTOS 0.1-lab
+
+| Jūsų kompiuteris | Ką atsisiųsti | Kaip paleisti |
+| --- | --- | --- |
+| „Ubuntu Desktop 26.04“ su GNOME | [LTOS darbalaukio paketas (DEB)](https://github.com/LTOS-Project/LTOS/releases/download/v0.1-lab/LTOS-0.1-lab.deb) | Atsisiuntimų aplanke vykdykite žemiau pateiktą komandą ir atverkite „Apie LTOS“. [Nuostatų atkūrimas ir pašalinimas](desktop/) |
+| „Windows“, „macOS“ arba „Linux“ su QEMU ir Python 3.10+ | [Atskira virtualioji mašina (ZIP)](https://github.com/LTOS-Project/LTOS/releases/download/v0.1-lab/LTOS-0.1-lab-VM.zip) | [Įdiekite įrankius](vm/), išskleiskite ZIP ir paleiskite savo sistemos failą. Išsisaugokite terminale parodytą slaptažodį. |
+
+```sh
+sudo apt install --no-remove ./LTOS-0.1-lab.deb
+```
+
+[Patikrinkite SHA-256 ir peržiūrėkite laidą](https://github.com/LTOS-Project/LTOS/releases/tag/v0.1-lab). Tai ankstyva darbalaukio versija bandymams su išgalvotais duomenimis. DEB palieka sistemos kalbą ir naudotojo nuostatas nepakeistas. Foną ir klaviatūras pasirinksite programoje. VM diegimui reikia interneto ir 6 GiB RAM. Įkrovos iš USB ši laida neturi.
+
+**Pirmas bandymas.** Išsaugokite failą „Žąsis.txt“ su tekstu `ąčęėįšųūž 0123456789`, užverkite ir atverkite vėl. [Praneškite, kaip sekėsi](https://github.com/LTOS-Project/LTOS/issues/new?template=test.yml), net jei sustojote diegdami arba viskas pavyko. Atsiliepimai vieši. Neskelbkite asmeninių duomenų ar slaptažodžių.
+
 Čia aptariame viešus pasiūlymus, renkamės darbus ir dalijamės bandymų pavyzdžiais. Pradėti galima be LTOS diegimo ir be narystės organizacijoje.
 
 ## Pasirinkite pirmą darbą
@@ -35,6 +50,10 @@ Turite kitą idėją? [Pasiūlykite savo darbą](https://github.com/LTOS-Project
 ## English
 
 LTOS is a Lithuanian open source operating system built on Ubuntu LTS. This repository is a public space for volunteer tasks, design proposals and reproducible test cases. You can start without an LTOS image or organization membership.
+
+**[Try LTOS 0.1-lab](https://github.com/LTOS-Project/LTOS/releases/tag/v0.1-lab)** with sample data. For Ubuntu Desktop 26.04 GNOME, download the [desktop DEB](https://github.com/LTOS-Project/LTOS/releases/download/v0.1-lab/LTOS-0.1-lab.deb), verify its SHA-256 and run the command above. [Apply or restore your preferences](desktop/#english). For Windows, macOS or Linux, [get the VM launcher](https://github.com/LTOS-Project/LTOS/releases/download/v0.1-lab/LTOS-0.1-lab-VM.zip) and follow the [QEMU guide](vm/#quick-start). Initial setup requires internet access. This preview has no bootable USB image.
+
+Save and reopen `Žąsis.txt` containing `ąčęėįšųūž 0123456789`. [Tell us what worked or where you got stuck](https://github.com/LTOS-Project/LTOS/issues/new?template=test.yml). Reports are public. Keep personal information and passwords private.
 
 Choose a task in [AI development](https://github.com/LTOS-Project/LTOS/issues/1), [AI interface design](https://github.com/LTOS-Project/LTOS/issues/2), [post-quantum cryptography](https://github.com/LTOS-Project/LTOS/issues/3) or [OS architecture](https://github.com/LTOS-Project/LTOS/issues/4). Each issue includes an English brief. Comment with a small contribution you would like to make, or [suggest another task](https://github.com/LTOS-Project/LTOS/issues/new?template=idea.yml).
 

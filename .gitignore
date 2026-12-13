@@ -7,3 +7,8 @@
 *.pem
 .env
 .env.*
+*.deb
+*.zip
+__pycache__/
+*.pyc
+out/

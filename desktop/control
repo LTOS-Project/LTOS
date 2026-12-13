@@ -1,0 +1,12 @@
+Package: ltos-lab
+Version: 0.1~lab3
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: LTOS Project <2254601+Grigaliunas@users.noreply.github.com>
+Homepage: https://ltos.lt/
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gsettings-desktop-schemas, librsvg2-common, dconf-gsettings-backend
+Conflicts: ltos-release, ltos-defaults, ltos-desktop-gnome, ltos-desktop-hyprland
+Description: LTOS 0.1-lab Lithuanian desktop preview for Ubuntu
+ Try Lithuanian input, local system information and the Marios wallpapers.
+ An optional GNOME profile can be applied and restored by the current user.

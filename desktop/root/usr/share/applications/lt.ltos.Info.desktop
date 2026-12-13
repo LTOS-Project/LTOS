@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=About LTOS
+Name[lt]=Apie LTOS
+Comment=See the system version and desktop shortcuts
+Comment[lt]=Sistemos versija ir darbalaukio klavišų atmintinė
+Keywords=LTOS;version;system;help;shortcuts;
+Keywords[lt]=LTOS;versija;sistema;pagalba;klavišai;
+Exec=ltos-info
+Icon=ltos-info
+Terminal=false
+StartupNotify=true
+Categories=System;Utility;

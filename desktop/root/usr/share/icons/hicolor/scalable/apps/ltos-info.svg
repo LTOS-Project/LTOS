@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>LTOS</title>
+  <defs>
+    <linearGradient id="glass" x2=".28" y2="1">
+      <stop stop-color="#285768"/>
+      <stop offset="1" stop-color="#102738"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="12" width="112" height="108" rx="26" fill="#081e2f"/>
+  <rect x="8" y="7" width="112" height="108" rx="26" fill="url(#glass)"/>
+  <path d="M22 72q17 -21 38 -7t46 -6v24q0 18 -17 18H39q-17 0 -17 -18z" fill="#439e91"/>
+  <path d="M22 79q15 -16 36 -4t48 -6v14q0 18 -17 18H39q-17 0 -17 -18z" fill="#a2e3cc"/>
+  <circle cx="82" cy="39" r="13" fill="#ffcf82"/>
+</svg>
